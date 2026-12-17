@@ -120,7 +120,7 @@ const main = async () => {
 
 			hook: (event, command) => {
 				const name = getCommandNameWithParents(command);
-				if (event === 'after' && name !== 'studio' && name !== 'mcp') process.exit(0);
+				if (event === 'after' && name !== 'studio' && name !== 'mcp') process.stdout.write('', () => process.exit());
 			},
 			theme: (event) => {
 				if (event.type === 'error') {

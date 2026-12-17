@@ -1282,7 +1282,7 @@ export const exportRaw = command({
 			if (env.warnings.length > 0) console.log(env.warnings.join('\n\n'));
 			console.log(env.statements.join('\n'));
 		}
-		process.exit(statusToExitCode(env.status));
+		process.exitCode = statusToExitCode(env.status);
 	},
 });
 
