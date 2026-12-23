@@ -486,17 +486,10 @@ export class SingleStoreDialect {
 						sql.identifier(this.casing.getColumnCasing(orderByUnit)),
 					);
 				} else if (is(orderByUnit, SQL)) {
-					for (let i = 0; i < orderByUnit.queryChunks.length; i++) {
-						const chunk = orderByUnit.queryChunks[i];
+					// Copy the chunks: the caller may reuse this expression in another query
+					const chunks = orderByUnit.queryChunks.map((chunk) => is(chunk, SingleStoreColumn) ? sql.identifier(this.casing.getColumnCasing(chunk)) : chunk);
 
-						if (is(chunk, SingleStoreColumn)) {
-							orderByUnit.queryChunks[i] = sql.identifier(
-								this.casing.getColumnCasing(chunk),
-							);
-						}
-					}
-
-					orderByValues.push(sql`${orderByUnit}`);
+					orderByValues.push(sql`${new SQL(chunks)}`);
 				} else {
 					orderByValues.push(sql`${orderByUnit}`);
 				}

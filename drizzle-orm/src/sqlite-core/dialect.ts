@@ -477,17 +477,10 @@ export abstract class SQLiteDialect {
 				if (is(singleOrderBy, SQLiteColumn)) {
 					orderByValues.push(sql.identifier(singleOrderBy.name));
 				} else if (is(singleOrderBy, SQL)) {
-					for (let i = 0; i < singleOrderBy.queryChunks.length; i++) {
-						const chunk = singleOrderBy.queryChunks[i];
+					// Copy the chunks: the caller may reuse this expression in another query
+					const chunks = singleOrderBy.queryChunks.map((chunk) => is(chunk, SQLiteColumn) ? sql.identifier(this.casing.getColumnCasing(chunk)) : chunk);
 
-						if (is(chunk, SQLiteColumn)) {
-							singleOrderBy.queryChunks[i] = sql.identifier(
-								this.casing.getColumnCasing(chunk),
-							);
-						}
-					}
-
-					orderByValues.push(sql`${singleOrderBy}`);
+					orderByValues.push(sql`${new SQL(chunks)}`);
 				} else {
 					orderByValues.push(sql`${singleOrderBy}`);
 				}

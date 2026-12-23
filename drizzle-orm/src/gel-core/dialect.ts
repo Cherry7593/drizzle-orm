@@ -477,15 +477,10 @@ export class GelDialect {
 				if (is(singleOrderBy, GelColumn)) {
 					orderByValues.push(sql.identifier(singleOrderBy.name));
 				} else if (is(singleOrderBy, SQL)) {
-					for (let i = 0; i < singleOrderBy.queryChunks.length; i++) {
-						const chunk = singleOrderBy.queryChunks[i];
+					// Copy the chunks: the caller may reuse this expression in another query
+					const chunks = singleOrderBy.queryChunks.map((chunk) => is(chunk, GelColumn) ? sql.identifier(chunk.name) : chunk);
 
-						if (is(chunk, GelColumn)) {
-							singleOrderBy.queryChunks[i] = sql.identifier(chunk.name);
-						}
-					}
-
-					orderByValues.push(sql`${singleOrderBy}`);
+					orderByValues.push(sql`${new SQL(chunks)}`);
 				} else {
 					orderByValues.push(sql`${singleOrderBy}`);
 				}
